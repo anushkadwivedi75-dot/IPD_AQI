@@ -22,14 +22,9 @@ class SettingsPage extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final isDesktop = MediaQuery.of(context).size.width >= 900;
-
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'SETTINGS & PREFERENCES',
-          overflow: TextOverflow.ellipsis,
-        ),
+        title: const Text('SETTINGS & PREFERENCES'),
         actions: [
           // Header Save Action Button
           Semantics(
@@ -61,12 +56,10 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(width: 8),
         ],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1000),
-          child: ListView(
-            padding: EdgeInsets.all(isDesktop ? 24 : 16),
-            children: [
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: ListView(
+          children: [
             // 0. Theme Mode Card (Warm Light vs Warm Dark)
             const SectionTitle(title: 'App Theme Mode', icon: Icons.palette_outlined),
             const SizedBox(height: 14),
@@ -117,11 +110,8 @@ class SettingsPage extends ConsumerWidget {
 
                   // CPCB Alert Threshold Slider with live numeric value and breakpoints
                   ListTile(
-                    title: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      runSpacing: 6,
+                    title: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text('CPCB ALERT THRESHOLD', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, letterSpacing: 0.5)),
                         Container(
@@ -268,7 +258,6 @@ class SettingsPage extends ConsumerWidget {
             ),
           ],
         ),
-        ),
       ),
     );
   }
@@ -308,17 +297,13 @@ class SettingsPage extends ConsumerWidget {
             children: [
               Icon(icon, color: isSelected ? activeColor : const Color(0xFF64748B), size: 18),
               const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 12,
-                    letterSpacing: 0.8,
-                    color: isSelected ? activeColor : const Color(0xFF64748B),
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+              Text(
+                title,
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 12,
+                  letterSpacing: 0.8,
+                  color: isSelected ? activeColor : const Color(0xFF64748B),
                 ),
               ),
             ],
@@ -341,20 +326,14 @@ class SettingsPage extends ConsumerWidget {
 
     final primaryColor = isDark ? const Color(0xFF10B981) : const Color(0xFF0F9D58);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final cols = width < 440 ? 1 : (width >= 760 ? 3 : 2);
-        final ratio = width < 440 ? 3.8 : (width < 560 ? 1.55 : 1.9);
-
-        return GridView.count(
-          shrinkWrap: true,
-          crossAxisCount: cols,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          physics: const NeverScrollableScrollPhysics(),
-          childAspectRatio: ratio,
-          children: profiles.map((p) {
+    return GridView.count(
+      shrinkWrap: true,
+      crossAxisCount: 2,
+      crossAxisSpacing: 12,
+      mainAxisSpacing: 12,
+      physics: const NeverScrollableScrollPhysics(),
+      childAspectRatio: 1.8,
+      children: profiles.map((p) {
         final id = p['id'] as String;
         final title = p['title'] as String;
         final icon = p['icon'] as IconData;
@@ -427,8 +406,6 @@ class SettingsPage extends ConsumerWidget {
           ),
         );
       }).toList(),
-        );
-      },
     );
   }
 }

@@ -44,8 +44,8 @@ class StationDetailPage extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(station.name.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 0.5), maxLines: 1, overflow: TextOverflow.ellipsis),
-                          Text(station.area.toUpperCase(), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF78716C)), maxLines: 1, overflow: TextOverflow.ellipsis),
+                          Text(station.name.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 0.5)),
+                          Text(station.area.toUpperCase(), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF78716C))),
                         ],
                       ),
                     ),
@@ -65,7 +65,7 @@ class StationDetailPage extends ConsumerWidget {
                 ],
               ),
               body: SingleChildScrollView(
-                padding: EdgeInsets.all(MediaQuery.of(context).size.width < 600 ? 14 : 20),
+                padding: const EdgeInsets.all(20),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 900),
@@ -81,11 +81,8 @@ class StationDetailPage extends ConsumerWidget {
                               Wrap(
                                 alignment: WrapAlignment.spaceBetween,
                                 crossAxisAlignment: WrapCrossAlignment.center,
-                                spacing: 8,
-                                runSpacing: 8,
                                 children: [
                                   Row(
-                                    mainAxisSize: MainAxisSize.min,
                                     children: [
                                       PulsingDot(color: aqiMeta.dotColor, size: 12),
                                       const SizedBox(width: 8),
@@ -134,17 +131,13 @@ class StationDetailPage extends ConsumerWidget {
                                     ),
                                   ),
                                   const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      'PRIMARY: ${station.primaryPollutant}',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w900,
-                                        letterSpacing: 0.8,
-                                        color: aqiMeta.badgeTextColor.withValues(alpha: 0.9),
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
+                                  Text(
+                                    'PRIMARY: ${station.primaryPollutant}',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 0.8,
+                                      color: aqiMeta.badgeTextColor.withValues(alpha: 0.9),
                                     ),
                                   ),
                                 ],
@@ -269,50 +262,42 @@ class StationDetailPage extends ConsumerWidget {
       'CO': {'limit': '2 mg/m³', 'desc': 'CPCB 8h standard limit'},
     };
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final cols = width < 380 ? 1 : (width >= 750 ? 3 : 2);
-        final ratio = width < 380 ? 2.5 : (width < 520 ? 1.35 : 1.7);
+    return GridView.count(
+      shrinkWrap: true,
+      crossAxisCount: 2,
+      crossAxisSpacing: 12,
+      mainAxisSpacing: 12,
+      physics: const NeverScrollableScrollPhysics(),
+      childAspectRatio: 1.7,
+      children: station.pollutants.map((p) {
+        final limitInfo = safeLimits[p.code] ?? {'limit': 'N/A', 'desc': 'CPCB Standard'};
+        final limitStr = limitInfo['limit']!;
+        final subIndex = p.subIndex ?? p.value.round();
+        final meta = getAqiMeta(subIndex);
 
-        return GridView.count(
-          shrinkWrap: true,
-          crossAxisCount: cols,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          physics: const NeverScrollableScrollPhysics(),
-          childAspectRatio: ratio,
-          children: station.pollutants.map((p) {
-            final limitInfo = safeLimits[p.code] ?? {'limit': 'N/A', 'desc': 'CPCB Standard'};
-            final limitStr = limitInfo['limit']!;
-            final subIndex = p.subIndex ?? p.value.round();
-            final meta = getAqiMeta(subIndex);
-
-            return AppCard(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        return AppCard(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: [
-                      Text(p.code, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: isDark ? const Color(0xFFF5F2EB) : const Color(0xFF0F172A))),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(color: meta.backgroundColor, borderRadius: BorderRadius.circular(8)),
-                        child: Text(meta.label.toUpperCase(), style: TextStyle(fontWeight: FontWeight.bold, color: meta.badgeTextColor, fontSize: 9)),
-                      ),
-                    ],
+                  Text(p.code, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: isDark ? const Color(0xFFF5F2EB) : const Color(0xFF0F172A))),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(color: meta.backgroundColor, borderRadius: BorderRadius.circular(8)),
+                    child: Text(meta.label.toUpperCase(), style: TextStyle(fontWeight: FontWeight.bold, color: meta.badgeTextColor, fontSize: 9)),
                   ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text('${p.value.round()}', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: isDark ? const Color(0xFFF5F2EB) : const Color(0xFF0F172A))),
+                ],
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text('${p.value.round()}', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: isDark ? const Color(0xFFF5F2EB) : const Color(0xFF0F172A))),
                   const SizedBox(width: 4),
                   Text(p.unit, style: const TextStyle(fontSize: 11, color: Color(0xFF78716C))),
                 ],
@@ -325,8 +310,6 @@ class StationDetailPage extends ConsumerWidget {
           ),
         );
       }).toList(),
-        );
-      },
     );
   }
 }

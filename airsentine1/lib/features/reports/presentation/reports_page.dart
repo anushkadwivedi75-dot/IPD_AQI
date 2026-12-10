@@ -26,12 +26,7 @@ class ReportsPage extends ConsumerWidget {
           children: [
             Icon(Icons.assessment_outlined, color: isDark ? const Color(0xFF10B981) : const Color(0xFF0F9D58)),
             const SizedBox(width: 8),
-            const Expanded(
-              child: Text(
-                'CPCB REPORTS & FORECAST INSIGHTS',
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            const Text('CPCB REPORTS & FORECAST INSIGHTS'),
           ],
         ),
       ),
@@ -122,7 +117,6 @@ class ReportsPage extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(

@@ -35,11 +35,8 @@ class PollutantCard extends StatelessWidget {
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 6,
-              runSpacing: 4,
               children: [
                 Row(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       pollutant.code,

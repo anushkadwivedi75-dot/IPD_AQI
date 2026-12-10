@@ -25,8 +25,6 @@ class AqiGaugeBar extends StatelessWidget {
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 4,
             children: [
               Text(
                 'CPCB AQI SCALE (0–500)',
@@ -104,27 +102,16 @@ class AqiGaugeBar extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           // CPCB Scale Labels
-          const SizedBox(
-            width: double.infinity,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('0 GOOD', style: TextStyle(fontSize: 9, color: Color(0xFF00B050), fontWeight: FontWeight.w900, letterSpacing: 0.5)),
-                  SizedBox(width: 8),
-                  Text('100 SAT.', style: TextStyle(fontSize: 9, color: Color(0xFF7CB342), fontWeight: FontWeight.w900, letterSpacing: 0.5)),
-                  SizedBox(width: 8),
-                  Text('200 MOD.', style: TextStyle(fontSize: 9, color: Color(0xFFFBC02D), fontWeight: FontWeight.w900, letterSpacing: 0.5)),
-                  SizedBox(width: 8),
-                  Text('300 POOR', style: TextStyle(fontSize: 9, color: Color(0xFFF57C00), fontWeight: FontWeight.w900, letterSpacing: 0.5)),
-                  SizedBox(width: 8),
-                  Text('400 V.POOR', style: TextStyle(fontSize: 9, color: Color(0xFFD32F2F), fontWeight: FontWeight.w900, letterSpacing: 0.5)),
-                  SizedBox(width: 8),
-                  Text('500 SEVERE', style: TextStyle(fontSize: 9, color: Color(0xFF70131B), fontWeight: FontWeight.w900, letterSpacing: 0.5)),
-                ],
-              ),
-            ),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('0 GOOD', style: TextStyle(fontSize: 9, color: Color(0xFF00B050), fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+              Text('100 SAT.', style: TextStyle(fontSize: 9, color: Color(0xFF7CB342), fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+              Text('200 MOD.', style: TextStyle(fontSize: 9, color: Color(0xFFFBC02D), fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+              Text('300 POOR', style: TextStyle(fontSize: 9, color: Color(0xFFF57C00), fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+              Text('400 V.POOR', style: TextStyle(fontSize: 9, color: Color(0xFFD32F2F), fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+              Text('500 SEVERE', style: TextStyle(fontSize: 9, color: Color(0xFF70131B), fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+            ],
           ),
         ],
       ),

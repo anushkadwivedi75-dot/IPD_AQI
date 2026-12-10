@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SyncStatusBadge extends ConsumerWidget {
-  final bool compact;
-
-  const SyncStatusBadge({super.key, this.compact = false});
+  const SyncStatusBadge({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,18 +51,16 @@ class SyncStatusBadge extends ConsumerWidget {
                   size: 13,
                   color: badgeColor,
                 ),
-                if (!compact || !isSynced) ...[
-                  const SizedBox(width: 4),
-                  Text(
-                    compact ? '$pendingCount' : labelText,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: badgeColor,
-                      letterSpacing: 0.3,
-                    ),
+                const SizedBox(width: 4),
+                Text(
+                  labelText,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    color: badgeColor,
+                    letterSpacing: 0.3,
                   ),
-                ],
+                ),
               ],
             ),
           ),

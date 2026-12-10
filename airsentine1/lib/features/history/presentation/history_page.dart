@@ -81,54 +81,37 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Section Title & Metric Selector Pill Group
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final isNarrow = constraints.maxWidth < 640;
-                    final titleColumn = Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'TELEMETRY FOR ${station.name.toUpperCase()} (${station.area.toUpperCase()})',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF78716C),
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '24-HOUR AIR QUALITY HISTORY',
-                          style: TextStyle(
-                            fontSize: isNarrow ? 18 : 20,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.8,
-                            color: isDark ? const Color(0xFFF5F2EB) : const Color(0xFF0F172A),
-                          ),
-                        ),
-                      ],
-                    );
-
-                    if (isNarrow) {
-                      return Column(
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          titleColumn,
-                          const SizedBox(height: 12),
-                          _buildMetricSelectorPills(isDark, primaryColor),
+                          Text(
+                            'TELEMETRY FOR ${station.name.toUpperCase()} (${station.area.toUpperCase()})',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF78716C),
+                              letterSpacing: 1.0,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '24-HOUR AIR QUALITY HISTORY',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.8,
+                              color: isDark ? const Color(0xFFF5F2EB) : const Color(0xFF0F172A),
+                            ),
+                          ),
                         ],
-                      );
-                    }
-
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(child: titleColumn),
-                        const SizedBox(width: 12),
-                        _buildMetricSelectorPills(isDark, primaryColor),
-                      ],
-                    );
-                  },
+                      ),
+                    ),
+                    _buildMetricSelectorPills(isDark, primaryColor),
+                  ],
                 ),
                 const SizedBox(height: 20),
 
@@ -146,12 +129,9 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                         children: [
                           Icon(Icons.ssid_chart, color: primaryColor, size: 20),
                           const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              '24-HOUR ${_getMetricLabel(_selectedMetric)} GRADIENT AREA CHART',
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 0.8),
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                          Text(
+                            '24-HOUR ${_getMetricLabel(_selectedMetric)} GRADIENT AREA CHART',
+                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 0.8),
                           ),
                         ],
                       ),
@@ -288,158 +268,106 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
   ) {
     final avgMeta = getAqiMeta(avgAqi.round());
 
-    final avgCard = Semantics(
-      label: '24-hour Average AQI: ${avgAqi.toStringAsFixed(0)}, Category ${avgMeta.label}',
-      child: AppCard(
-        backgroundColor: avgMeta.backgroundColor,
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Text(
-                    '24H AVERAGE',
-                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 0.5, color: avgMeta.badgeTextColor),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                Icon(Icons.functions, color: avgMeta.badgeTextColor, size: 18),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              avgAqi.toStringAsFixed(0),
-              style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: avgMeta.badgeTextColor),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              avgMeta.label.toUpperCase(),
-              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: avgMeta.badgeTextColor),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
-    );
-
-    final peakCard = Semantics(
-      label: '24-hour Peak AQI: ${peakEntry.aqi} at ${peakEntry.hour} IST, Category ${peakMeta.label}',
-      child: AppCard(
-        backgroundColor: peakMeta.backgroundColor,
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Text(
-                    'PEAK READING',
-                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 0.5, color: peakMeta.badgeTextColor),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                Icon(Icons.trending_up, color: peakMeta.badgeTextColor, size: 18),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              '${peakEntry.aqi}',
-              style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: peakMeta.badgeTextColor),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'AT ${peakEntry.hour} IST • ${peakMeta.label.toUpperCase()}',
-              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: peakMeta.badgeTextColor),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
-    );
-
-    final cleanestCard = Semantics(
-      label: '24-hour Cleanest Reading: ${lowestEntry.aqi} at ${lowestEntry.hour} IST, Category ${lowestMeta.label}',
-      child: AppCard(
-        backgroundColor: lowestMeta.backgroundColor,
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Text(
-                    'CLEANEST HOUR',
-                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 0.5, color: lowestMeta.badgeTextColor),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                Icon(Icons.eco_outlined, color: lowestMeta.badgeTextColor, size: 18),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              '${lowestEntry.aqi}',
-              style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: lowestMeta.badgeTextColor),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'AT ${lowestEntry.hour} IST • ${lowestMeta.label.toUpperCase()}',
-              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: lowestMeta.badgeTextColor),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
-    );
-
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth < 340) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              avgCard,
-              const SizedBox(height: 12),
-              peakCard,
-              const SizedBox(height: 12),
-              cleanestCard,
-            ],
-          );
-        }
-
-        if (constraints.maxWidth < 600) {
-          return Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(child: avgCard),
-                  const SizedBox(width: 12),
-                  Expanded(child: peakCard),
-                ],
-              ),
-              const SizedBox(height: 12),
-              SizedBox(width: double.infinity, child: cleanestCard),
-            ],
-          );
-        }
+        final double width = (constraints.maxWidth - 32) / 3;
 
         return Row(
           children: [
-            Expanded(child: avgCard),
+            // 1. 24h Average Card
+            SizedBox(
+              width: width,
+              child: Semantics(
+                label: '24-hour Average AQI: ${avgAqi.toStringAsFixed(0)}, Category ${avgMeta.label}',
+                child: AppCard(
+                  backgroundColor: avgMeta.backgroundColor,
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('24H AVERAGE', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 0.5, color: avgMeta.badgeTextColor)),
+                          Icon(Icons.functions, color: avgMeta.badgeTextColor, size: 18),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        avgAqi.toStringAsFixed(0),
+                        style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: avgMeta.badgeTextColor),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(avgMeta.label.toUpperCase(), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: avgMeta.badgeTextColor)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(width: 16),
-            Expanded(child: peakCard),
+
+            // 2. Peak Value Card
+            SizedBox(
+              width: width,
+              child: Semantics(
+                label: '24-hour Peak AQI: ${peakEntry.aqi} at ${peakEntry.hour} IST, Category ${peakMeta.label}',
+                child: AppCard(
+                  backgroundColor: peakMeta.backgroundColor,
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('PEAK READING', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 0.5, color: peakMeta.badgeTextColor)),
+                          Icon(Icons.trending_up, color: peakMeta.badgeTextColor, size: 18),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        '${peakEntry.aqi}',
+                        style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: peakMeta.badgeTextColor),
+                      ),
+                      const SizedBox(height: 4),
+                      Text('AT ${peakEntry.hour} IST • ${peakMeta.label.toUpperCase()}', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: peakMeta.badgeTextColor)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(width: 16),
-            Expanded(child: cleanestCard),
+
+            // 3. Cleanest Hour Card
+            SizedBox(
+              width: width,
+              child: Semantics(
+                label: '24-hour Cleanest Reading: ${lowestEntry.aqi} at ${lowestEntry.hour} IST, Category ${lowestMeta.label}',
+                child: AppCard(
+                  backgroundColor: lowestMeta.backgroundColor,
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('CLEANEST HOUR', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 0.5, color: lowestMeta.badgeTextColor)),
+                          Icon(Icons.eco_outlined, color: lowestMeta.badgeTextColor, size: 18),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        '${lowestEntry.aqi}',
+                        style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: lowestMeta.badgeTextColor),
+                      ),
+                      const SizedBox(height: 4),
+                      Text('AT ${lowestEntry.hour} IST • ${lowestMeta.label.toUpperCase()}', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: lowestMeta.badgeTextColor)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ],
         );
       },

@@ -98,29 +98,22 @@ class _MapPageState extends ConsumerState<MapPage> {
     final barBg = isDark ? const Color(0xFF1E1B18) : Colors.white;
     final barBorder = isDark ? const Color(0xFF2E2924) : const Color(0xFFE2E8F0);
 
-    final isCompact = MediaQuery.of(context).size.width < 600;
-
     return Container(
-      padding: EdgeInsets.all(isCompact ? 10 : 12),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: barBg,
         border: Border(bottom: BorderSide(color: barBorder)),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            alignment: WrapAlignment.spaceBetween,
+            spacing: 12,
+            runSpacing: 12,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               // Accessible Search Input Field
               ConstrainedBox(
-                constraints: BoxConstraints(
-                  minWidth: isCompact ? 0 : 250,
-                  maxWidth: isCompact ? double.infinity : 450,
-                ),
+                constraints: const BoxConstraints(minWidth: 250, maxWidth: 450),
                 child: Semantics(
                   label: 'Search CPCB Stations by Name, City, or Area',
                   hint: 'Type a city name like Delhi, Mumbai, or Bengaluru',
@@ -480,16 +473,15 @@ class _MapPageState extends ConsumerState<MapPage> {
         // Marker Popup Callout Card
         if (_showPopup)
           Positioned(
-            top: 14,
-            left: 14,
+            top: 20,
+            left: 20,
             child: _buildMarkerPopupCallout(context, selectedStation, isDark),
           ),
 
         // Bottom Left Coordinates Overlay Card (Non-blocking)
         Positioned(
-          left: 12,
-          right: MediaQuery.of(context).size.width < 900 ? 12 : null,
-          bottom: MediaQuery.of(context).size.width < 900 ? 104 : 20,
+          left: 16,
+          bottom: 20,
           child: _buildCoordinatesOverlay(selectedStation),
         ),
       ],
@@ -499,10 +491,6 @@ class _MapPageState extends ConsumerState<MapPage> {
   /// Marker Callout Popup displaying Station Details and Hardware CTA
   Widget _buildMarkerPopupCallout(BuildContext context, MonitoringStation station, bool isDark) {
     final meta = station.aqiMeta;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final popupWidth = screenWidth < 600
-        ? (screenWidth - 88).clamp(190.0, 260.0)
-        : 260.0;
 
     return Semantics(
       container: true,
@@ -513,7 +501,7 @@ class _MapPageState extends ConsumerState<MapPage> {
           backgroundColor: (isDark ? const Color(0xFF1E1B18) : Colors.white).withValues(alpha: 0.95),
           border: Border.all(color: meta.color, width: 1.5),
           child: SizedBox(
-            width: popupWidth,
+            width: 260,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -599,18 +587,14 @@ class _MapPageState extends ConsumerState<MapPage> {
             borderRadius: BorderRadius.circular(14),
             boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               const Icon(Icons.my_location, color: Colors.cyanAccent, size: 14),
               const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  '${station.name.toUpperCase()} (${station.area.toUpperCase()}) • GPS: ${station.location.latitude.toStringAsFixed(4)} N, ${station.location.longitude.toStringAsFixed(4)} E',
-                  style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.5),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
+              Text(
+                '${station.name.toUpperCase()} (${station.area.toUpperCase()}) • GPS: ${station.location.latitude.toStringAsFixed(4)} N, ${station.location.longitude.toStringAsFixed(4)} E',
+                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.5),
               ),
             ],
           ),
@@ -864,17 +848,13 @@ class _MapPageState extends ConsumerState<MapPage> {
                         children: [
                           Row(
                             children: [
-                              Flexible(
-                                child: Text(
-                                  station.name.toUpperCase(),
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 0.5,
-                                    color: isSelected ? meta.badgeTextColor : (isDark ? const Color(0xFFF5F2EB) : const Color(0xFF0F172A)),
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                              Text(
+                                station.name.toUpperCase(),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 0.5,
+                                  color: isSelected ? meta.badgeTextColor : (isDark ? const Color(0xFFF5F2EB) : const Color(0xFF0F172A)),
                                 ),
                               ),
                               if (isSelected) ...[

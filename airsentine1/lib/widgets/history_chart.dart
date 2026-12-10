@@ -58,9 +58,8 @@ class HistoryChart extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 1. Summary Header Stat Badges
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             _buildStatBadge(
               context,
@@ -241,7 +240,6 @@ class HistoryChart extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 6),
