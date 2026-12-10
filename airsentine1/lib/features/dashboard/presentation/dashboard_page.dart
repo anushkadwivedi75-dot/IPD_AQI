@@ -27,63 +27,82 @@ class DashboardPage extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: const AirSentinelHeader(),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: isDesktop ? 32 : 16, vertical: 20),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1300),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Section Title: Station Quick Picker
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    const SectionTitle(
-                      title: 'CPCB Monitoring Stations',
-                      icon: Icons.location_city_outlined,
-                    ),
-                    Semantics(
-                      button: true,
-                      label: 'View hardware information for ${station.name}',
-                      child: TextButton.icon(
-                        onPressed: () => context.push('/station/${station.id}'),
-                        icon: Icon(Icons.developer_board, size: 16, color: isDark ? const Color(0xFF10B981) : const Color(0xFF0F9D58)),
-                        label: Text(
-                          'HARDWARE INFO',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: 11,
-                            letterSpacing: 0.8,
-                            color: isDark ? const Color(0xFF10B981) : const Color(0xFF0F9D58),
+      body: Column(
+        children: [
+          const AirSentinelHeader(),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                  horizontal: isDesktop ? 32 : 16, vertical: 20),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1300),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Section Title: Station Quick Picker
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          const SectionTitle(
+                            title: 'CPCB Monitoring Stations',
+                            icon: Icons.location_city_outlined,
                           ),
-                        ),
+                          Semantics(
+                            button: true,
+                            label:
+                                'View hardware information for ${station.name}',
+                            child: TextButton.icon(
+                              onPressed: () =>
+                                  context.push('/station/${station.id}'),
+                              icon: Icon(Icons.developer_board,
+                                  size: 16,
+                                  color: isDark
+                                      ? const Color(0xFF10B981)
+                                      : const Color(0xFF0F9D58)),
+                              label: Text(
+                                'HARDWARE INFO',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 11,
+                                  letterSpacing: 0.8,
+                                  color: isDark
+                                      ? const Color(0xFF10B981)
+                                      : const Color(0xFF0F9D58),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 12),
+
+                      // 1. Station Quick List (Scrollable cards with scale animation)
+                      const StationQuickList(),
+                      const SizedBox(height: 24),
+
+                      // 2. AQI Hero Card
+                      _buildAqiHeroCard(context, station, aqiMeta, isDark),
+                      const SizedBox(height: 24),
+
+                      // 3. 4-Card Weather Strip
+                      WeatherStrip(weather: station.weather),
+                      const SizedBox(height: 24),
+
+                      // Desktop vs Mobile Split Layout
+                      isDesktop
+                          ? _buildDesktopLayout(context, station)
+                          : _buildMobileLayout(context, station),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 12),
-
-                // 1. Station Quick List (Scrollable cards with scale animation)
-                const StationQuickList(),
-                const SizedBox(height: 24),
-
-                // 2. AQI Hero Card
-                _buildAqiHeroCard(context, station, aqiMeta, isDark),
-                const SizedBox(height: 24),
-
-                // 3. 4-Card Weather Strip
-                WeatherStrip(weather: station.weather),
-                const SizedBox(height: 24),
-
-                // Desktop vs Mobile Split Layout
-                isDesktop ? _buildDesktopLayout(context, station) : _buildMobileLayout(context, station),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -95,127 +114,172 @@ class DashboardPage extends ConsumerWidget {
     return Semantics(
       label: 'Current Air Quality Hero for ${station.name} in ${station.area}. AQI is ${station.aqi}, CPCB Category: ${aqiMeta.label}. Summary: ${station.summary}',
       child: AppCardLg(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Top Row: Location Header & AQI Numeric Callout
-            Row(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isNarrow = constraints.maxWidth < 520;
+
+            final infoBlock = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          PulsingDot(color: aqiMeta.dotColor, size: 10),
-                          const SizedBox(width: 8),
-                          const Expanded(
-                            child: Text(
-                              'LIVE CPCB AIR QUALITY INDEX',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 1.2,
-                                color: Color(0xFF78716C),
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              station.name.toUpperCase(),
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 0.8,
-                                color: titleTextColor,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Semantics(
-                            button: true,
-                            label: 'Station detail modal for ${station.name}',
-                            child: IconButton(
-                              icon: Icon(Icons.open_in_new, size: 18, color: isDark ? const Color(0xFF10B981) : const Color(0xFF0F9D58)),
-                              tooltip: 'Station Detail',
-                              onPressed: () => context.push('/station/${station.id}'),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${station.area.toUpperCase()} • UPDATED IST • PRIMARY: ${station.primaryPollutant}',
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.6, color: Color(0xFF78716C)),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        station.summary,
-                        style: TextStyle(fontSize: 13, color: isDark ? const Color(0xFFD6D3D1) : const Color(0xFF334155)),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 16),
-
-                // Huge AQI Number Block
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
-                  decoration: BoxDecoration(
-                    color: aqiMeta.backgroundColor,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: aqiMeta.color.withValues(alpha: 0.4), width: 1.5),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        '${station.aqi}',
+                Row(
+                  children: [
+                    PulsingDot(color: aqiMeta.dotColor, size: 10),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'LIVE CPCB AIR QUALITY INDEX',
                         style: TextStyle(
-                          fontSize: 52,
+                          fontSize: 11,
                           fontWeight: FontWeight.w900,
-                          color: aqiMeta.badgeTextColor,
-                          height: 1.0,
-                          letterSpacing: -1.0,
+                          letterSpacing: 1.2,
+                          color: Color(0xFF78716C),
                         ),
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: aqiMeta.color,
-                          borderRadius: BorderRadius.circular(12),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        station.name.toUpperCase(),
+                        style: TextStyle(
+                          fontSize: isNarrow ? 19 : 22,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.8,
+                          color: titleTextColor,
                         ),
-                        child: Text(
-                          aqiMeta.label.toUpperCase(),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            fontSize: 11,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 6),
+                    Semantics(
+                      button: true,
+                      label: 'Station detail modal for ${station.name}',
+                      child: IconButton(
+                        icon: Icon(Icons.open_in_new, size: 18, color: isDark ? const Color(0xFF10B981) : const Color(0xFF0F9D58)),
+                        tooltip: 'Station Detail',
+                        onPressed: () => context.push('/station/${station.id}'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${station.area.toUpperCase()} • UPDATED IST • PRIMARY: ${station.primaryPollutant}',
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.6, color: Color(0xFF78716C)),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  station.summary,
+                  style: TextStyle(fontSize: 13, color: isDark ? const Color(0xFFD6D3D1) : const Color(0xFF334155)),
                 ),
               ],
-            ),
+            );
 
-            const SizedBox(height: 24),
-            Divider(color: isDark ? const Color(0xFF2E2924) : const Color(0xFFE2E8F0)),
-            const SizedBox(height: 16),
+            final aqiBadgeBlock = Container(
+              width: isNarrow ? double.infinity : null,
+              padding: EdgeInsets.symmetric(
+                horizontal: isNarrow ? 18 : 22,
+                vertical: isNarrow ? 14 : 16,
+              ),
+              decoration: BoxDecoration(
+                color: aqiMeta.backgroundColor,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: aqiMeta.color.withValues(alpha: 0.4), width: 1.5),
+              ),
+              child: isNarrow
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          '${station.aqi}',
+                          style: TextStyle(
+                            fontSize: 44,
+                            fontWeight: FontWeight.w900,
+                            color: aqiMeta.badgeTextColor,
+                            height: 1.0,
+                            letterSpacing: -1.0,
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: aqiMeta.color,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            aqiMeta.label.toUpperCase(),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              fontSize: 12,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      children: [
+                        Text(
+                          '${station.aqi}',
+                          style: TextStyle(
+                            fontSize: 52,
+                            fontWeight: FontWeight.w900,
+                            color: aqiMeta.badgeTextColor,
+                            height: 1.0,
+                            letterSpacing: -1.0,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: aqiMeta.color,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            aqiMeta.label.toUpperCase(),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              fontSize: 11,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+            );
 
-            // Horizontal CPCB Gauge Bar
-            AqiGaugeBar(aqi: station.aqi),
-          ],
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (isNarrow) ...[
+                  infoBlock,
+                  const SizedBox(height: 14),
+                  aqiBadgeBlock,
+                ] else
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: infoBlock),
+                      const SizedBox(width: 16),
+                      aqiBadgeBlock,
+                    ],
+                  ),
+                const SizedBox(height: 24),
+                Divider(color: isDark ? const Color(0xFF2E2924) : const Color(0xFFE2E8F0)),
+                const SizedBox(height: 16),
+
+                // Horizontal CPCB Gauge Bar
+                AqiGaugeBar(aqi: station.aqi),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -346,14 +410,24 @@ class DashboardPage extends ConsumerWidget {
         // Pollutant Breakdown Grid
         const SectionTitle(title: 'Pollutant Breakdown (CPCB)', icon: Icons.flare),
         const SizedBox(height: 14),
-        GridView.count(
-          shrinkWrap: true,
-          crossAxisCount: 2,
-          crossAxisSpacing: 14,
-          mainAxisSpacing: 14,
-          physics: const NeverScrollableScrollPhysics(),
-          childAspectRatio: 1.25,
-          children: station.pollutants.map((pollutant) => PollutantCard(pollutant: pollutant)).toList(),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final cols = width < 330 ? 1 : 2;
+            final aspectRatio = width < 330 ? 2.1 : (width < 430 ? 1.12 : 1.25);
+
+            return GridView.count(
+              shrinkWrap: true,
+              crossAxisCount: cols,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              physics: const NeverScrollableScrollPhysics(),
+              childAspectRatio: aspectRatio,
+              children: station.pollutants
+                  .map((pollutant) => PollutantCard(pollutant: pollutant))
+                  .toList(),
+            );
+          },
         ),
         const SizedBox(height: 24),
 

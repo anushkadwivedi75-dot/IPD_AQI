@@ -41,6 +41,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
+    final isMobile = MediaQuery.of(context).size.width < 480;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
@@ -49,14 +51,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       ),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
+          padding: EdgeInsets.all(isMobile ? 14.0 : 24.0),
           child: Container(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Card(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               elevation: 4,
               child: Padding(
-                padding: const EdgeInsets.all(32.0),
+                padding: EdgeInsets.all(isMobile ? 20.0 : 32.0),
                 child: Form(
                   key: _formKey,
                   child: Column(
@@ -74,7 +76,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF0F172A),
+                              color: isDark ? const Color(0xFFF5F2EB) : const Color(0xFF0F172A),
                             ),
                       ),
                       const SizedBox(height: 8),
@@ -150,8 +152,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               ),
                       ),
                       const SizedBox(height: 20),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           const Text("Don't have an account? "),
                           GestureDetector(

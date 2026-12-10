@@ -13,13 +13,18 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Semantics(
       label: 'Main Navigation Bar',
       child: NavigationBar(
         selectedIndex: selectedIndex,
         onDestinationSelected: onTap,
         elevation: 8,
-        indicatorColor: const Color(0xFFE8F5E9),
+        indicatorColor: isDark
+            ? const Color(0xFF10B981).withValues(alpha: 0.22)
+            : const Color(0xFFE8F5E9),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.dashboard_outlined),

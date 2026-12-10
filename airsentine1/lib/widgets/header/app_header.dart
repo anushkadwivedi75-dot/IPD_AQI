@@ -14,11 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Pinned, glassmorphic header bar for AirSentinel with conditional alert banner & Theme Switcher.
-class AirSentinelHeader extends ConsumerWidget implements PreferredSizeWidget {
+class AirSentinelHeader extends ConsumerWidget {
   const AirSentinelHeader({super.key});
-
-  @override
-  Size get preferredSize => const Size.fromHeight(115.0);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,12 +24,17 @@ class AirSentinelHeader extends ConsumerWidget implements PreferredSizeWidget {
     final alertThreshold = ref.watch(alertThresholdProvider);
     final themeMode = ref.watch(themeModeProvider);
     final isAlertActive = station.aqi >= alertThreshold;
-    final isCompact = MediaQuery.of(context).size.width < 700;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isCompact = screenWidth < 700;
+    final isMobileTwoRow = screenWidth < 650;
+    final isVeryCompact = screenWidth < 460;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final bgColor = isDark
         ? const Color(0xFF141210).withValues(alpha: 0.88)
         : const Color(0xFFFAF7F2).withValues(alpha: 0.88);
+    final borderColor =
+        isDark ? const Color(0xFF2E2924) : const Color(0xFFE5DFD7);
 
     final alertsAsync = ref.watch(activeSiteAlertsProvider);
     final activeAlerts = alertsAsync.maybeWhen(data: (a) => a, orElse: () => []);
@@ -41,7 +43,10 @@ class AirSentinelHeader extends ConsumerWidget implements PreferredSizeWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
         child: Container(
-          color: bgColor,
+          decoration: BoxDecoration(
+            color: bgColor,
+            border: Border(bottom: BorderSide(color: borderColor, width: 0.5)),
+          ),
           child: SafeArea(
             bottom: false,
             child: Column(
@@ -52,48 +57,100 @@ class AirSentinelHeader extends ConsumerWidget implements PreferredSizeWidget {
                   CommunityAlertBanner(alert: activeAlerts.first),
 
                 // 2. Conditional Alert Banner (Shown when AQI >= alertThreshold)
-                if (isAlertActive) _buildConditionalAlertBar(context, station, alertThreshold),
+                if (isAlertActive)
+                  _buildConditionalAlertBar(context, station, alertThreshold),
 
-
-                // 2. Main Sticky Header Bar
+                // 3. Main Sticky Header Bar (Responsive 2-row on narrow mobile, single-row on tablet/desktop)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Row(
-                    children: [
-                      // Redesigned Brand Logo & Wordmark
-                      AirSentinelLogo(
-                        layout: isCompact ? LogoLayout.compact : LogoLayout.horizontal,
-                        iconSize: 34,
-                        showSubtag: !isCompact,
-                      ),
-                      const SizedBox(width: 12),
-
-                      // Station Selector Pill
-                      Expanded(
-                        child: _buildStationSelector(context, ref, station, allStations, isCompact, isDark),
-                      ),
-                      const SizedBox(width: 8),
-
-                      // AQI Badge
-                      _buildAqiBadge(context, station),
-                      const SizedBox(width: 8),
-
-                      // Theme Switcher Button (Sun / Moon)
-                      _buildThemeSwitcher(context, ref, themeMode, isDark),
-                      const SizedBox(width: 6),
-
-                      // Offline-First Sync Status Indicator Badge
-                      const SyncStatusBadge(),
-                      const SizedBox(width: 6),
-
-                      // AI Copilot CTA
-                      _buildAiCopilotCta(context, isCompact),
-                      const SizedBox(width: 6),
-
-                      // User Auth Profile CTA
-                      _buildUserAvatarBtn(context, ref, isDark),
-                    ],
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isMobileTwoRow ? 12 : 16,
+                    vertical: 8,
                   ),
+                  child: isMobileTwoRow
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Row(
+                              children: [
+                                AirSentinelLogo(
+                                  layout: isVeryCompact
+                                      ? LogoLayout.compact
+                                      : LogoLayout.horizontal,
+                                  iconSize: 32,
+                                  showSubtag: false,
+                                ),
+                                const Spacer(),
+                                _buildAqiBadge(context, station),
+                                const SizedBox(width: 6),
+                                SyncStatusBadge(compact: isVeryCompact),
+                                const SizedBox(width: 6),
+                                _buildThemeSwitcher(
+                                    context, ref, themeMode, isDark),
+                                const SizedBox(width: 6),
+                                _buildAiCopilotCta(context, true),
+                                const SizedBox(width: 6),
+                                _buildUserAvatarBtn(context, ref, isDark),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            SizedBox(
+                              width: double.infinity,
+                              child: _buildStationSelector(
+                                context,
+                                ref,
+                                station,
+                                allStations,
+                                true,
+                                isDark,
+                              ),
+                            ),
+                          ],
+                        )
+                      : Row(
+                          children: [
+                            // Redesigned Brand Logo & Wordmark
+                            AirSentinelLogo(
+                              layout: isCompact
+                                  ? LogoLayout.compact
+                                  : LogoLayout.horizontal,
+                              iconSize: 34,
+                              showSubtag: !isCompact,
+                            ),
+                            const SizedBox(width: 12),
+
+                            // Station Selector Pill
+                            Expanded(
+                              child: _buildStationSelector(
+                                context,
+                                ref,
+                                station,
+                                allStations,
+                                isCompact,
+                                isDark,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+
+                            // AQI Badge
+                            _buildAqiBadge(context, station),
+                            const SizedBox(width: 8),
+
+                            // Theme Switcher Button (Sun / Moon)
+                            _buildThemeSwitcher(context, ref, themeMode, isDark),
+                            const SizedBox(width: 6),
+
+                            // Offline-First Sync Status Indicator Badge
+                            const SyncStatusBadge(),
+                            const SizedBox(width: 6),
+
+                            // AI Copilot CTA
+                            _buildAiCopilotCta(context, isCompact),
+                            const SizedBox(width: 6),
+
+                            // User Auth Profile CTA
+                            _buildUserAvatarBtn(context, ref, isDark),
+                          ],
+                        ),
                 ),
               ],
             ),

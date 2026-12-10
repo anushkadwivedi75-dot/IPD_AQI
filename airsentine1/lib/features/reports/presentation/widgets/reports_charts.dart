@@ -48,15 +48,20 @@ class _WeeklyTrendChartWidgetState extends State<WeeklyTrendChartWidget> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Icon(Icons.trending_up, color: primaryColor, size: 18),
-                  const SizedBox(width: 8),
-                  Text(
-                    '7-DAY AQI FORECAST TREND',
-                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, letterSpacing: 0.8, color: primaryTextColor),
-                  ),
-                ],
+              Expanded(
+                child: Row(
+                  children: [
+                    Icon(Icons.trending_up, color: primaryColor, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '7-DAY AQI FORECAST TREND',
+                        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, letterSpacing: 0.8, color: primaryTextColor),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               Semantics(
                 button: true,
@@ -275,15 +280,20 @@ class _MultiCityBarChartWidgetState extends State<MultiCityBarChartWidget> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Icon(Icons.bar_chart, color: primaryColor, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    'MULTI-CITY CPCB AQI COMPARISON',
-                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, letterSpacing: 0.8, color: primaryTextColor),
-                  ),
-                ],
+              Expanded(
+                child: Row(
+                  children: [
+                    Icon(Icons.bar_chart, color: primaryColor, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'MULTI-CITY CPCB AQI COMPARISON',
+                        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, letterSpacing: 0.8, color: primaryTextColor),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               Semantics(
                 button: true,
@@ -367,11 +377,16 @@ class _MultiCityBarChartWidgetState extends State<MultiCityBarChartWidget> {
                   final idx = value.toInt();
                   if (idx < 0 || idx >= widget.stations.length) return const SizedBox();
                   final city = widget.stations[idx].area;
+                  final isCompact = MediaQuery.of(context).size.width < 520;
+                  final labelText = isCompact && city.length > 5
+                      ? city.substring(0, 5).toUpperCase()
+                      : city.toUpperCase();
                   return Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
-                      city.toUpperCase(),
-                      style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: isDark ? const Color(0xFFA8A29E) : const Color(0xFF64748B)),
+                      labelText,
+                      style: TextStyle(fontSize: isCompact ? 8 : 9, fontWeight: FontWeight.bold, color: isDark ? const Color(0xFFA8A29E) : const Color(0xFF64748B)),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   );
                 },

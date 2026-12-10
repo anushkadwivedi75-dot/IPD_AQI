@@ -51,8 +51,12 @@ class HistoryAreaChartWidget extends StatelessWidget {
             ? 'PM2.5 (µg/m³)'
             : 'PM10 (µg/m³)';
 
+    final isCompact = MediaQuery.of(context).size.width < 600;
+    final xInterval =
+        (history.length / (isCompact ? 4 : 6)).ceil().toDouble().clamp(1.0, 6.0);
+
     return SizedBox(
-      height: 230,
+      height: isCompact ? 210 : 230,
       child: LineChart(
         LineChartData(
           minY: 0,
@@ -69,7 +73,8 @@ class HistoryAreaChartWidget extends StatelessWidget {
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                interval: 1,
+                interval: xInterval,
+                reservedSize: 28,
                 getTitlesWidget: (value, meta) {
                   final idx = value.toInt();
                   if (idx < 0 || idx >= history.length) return const SizedBox();

@@ -181,19 +181,20 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
               // Floating Window Container
               Positioned(
                 left: _isMinimized
-                    ? (screenSize.width - 320).clamp(16.0, screenSize.width - 336.0)
+                    ? (screenSize.width - ((screenSize.width - 32).clamp(200.0, 300.0)) - 16)
+                        .clamp(12.0, screenSize.width)
                     : _sizeMode == WindowSizeMode.fullscreen
                         ? 0
                         : (screenSize.width / 2 - _getWindowWidth(screenSize) / 2 + _windowOffset.dx)
-                            .clamp(10.0, (screenSize.width - _getWindowWidth(screenSize) - 10.0).clamp(10.0, screenSize.width)),
+                            .clamp(8.0, (screenSize.width - _getWindowWidth(screenSize) - 8.0).clamp(8.0, screenSize.width)),
                 top: _isMinimized
-                    ? (screenSize.height - 70).clamp(16.0, screenSize.height - 86.0)
+                    ? (screenSize.height - 76).clamp(16.0, (screenSize.height - 76).clamp(16.0, screenSize.height))
                     : _sizeMode == WindowSizeMode.fullscreen
                         ? 0
                         : (screenSize.height / 2 - _getWindowHeight(screenSize) / 2 + _windowOffset.dy)
-                            .clamp(10.0, (screenSize.height - _getWindowHeight(screenSize) - 10.0).clamp(10.0, screenSize.height)),
+                            .clamp(8.0, (screenSize.height - _getWindowHeight(screenSize) - 8.0).clamp(8.0, screenSize.height)),
                 child: _isMinimized
-                    ? _buildMinimizedPill(station, isDark, primaryColor)
+                    ? _buildMinimizedPill(station, isDark, primaryColor, screenSize)
                     : _buildWindowContent(station, isDark, primaryColor, screenSize),
               ),
             ],
@@ -204,29 +205,32 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
   }
 
   double _getWindowWidth(Size screenSize) {
+    final maxAllowed = (screenSize.width - 16).clamp(240.0, screenSize.width);
     switch (_sizeMode) {
       case WindowSizeMode.compact:
-        return (screenSize.width * 0.90).clamp(340.0, 680.0);
+        return (screenSize.width * 0.94).clamp(260.0, 680.0).clamp(240.0, maxAllowed);
       case WindowSizeMode.expanded:
-        return (screenSize.width * 0.94).clamp(400.0, 840.0);
+        return (screenSize.width * 0.96).clamp(260.0, 840.0).clamp(240.0, maxAllowed);
       case WindowSizeMode.fullscreen:
         return screenSize.width;
     }
   }
 
   double _getWindowHeight(Size screenSize) {
+    final maxAllowed = (screenSize.height - 24).clamp(320.0, screenSize.height);
     switch (_sizeMode) {
       case WindowSizeMode.compact:
-        return (screenSize.height * 0.82).clamp(480.0, 700.0);
+        return (screenSize.height * 0.84).clamp(360.0, 700.0).clamp(320.0, maxAllowed);
       case WindowSizeMode.expanded:
-        return (screenSize.height * 0.90).clamp(520.0, 820.0);
+        return (screenSize.height * 0.92).clamp(400.0, 820.0).clamp(320.0, maxAllowed);
       case WindowSizeMode.fullscreen:
         return screenSize.height;
     }
   }
 
   /// Collapsed Minimized Pill Button
-  Widget _buildMinimizedPill(MonitoringStation station, bool isDark, Color primaryColor) {
+  Widget _buildMinimizedPill(MonitoringStation station, bool isDark, Color primaryColor, Size screenSize) {
+    final pillWidth = (screenSize.width - 32).clamp(200.0, 300.0);
     return Semantics(
       button: true,
       label: 'Expand AI Copilot Window Popup',
@@ -237,7 +241,7 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
           });
         },
         child: Container(
-          width: 300,
+          width: pillWidth,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             gradient: AppGradients.darkAccent,
@@ -304,11 +308,13 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
                     },
               child: Container(
                 decoration: const BoxDecoration(gradient: AppGradients.darkAccent),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(horizontal: screenSize.width < 520 ? 12 : 16),
                 child: Row(
                   children: [
-                    const Icon(Icons.drag_indicator, color: Colors.white38, size: 18),
-                    const SizedBox(width: 8),
+                    if (screenSize.width >= 520) ...[
+                      const Icon(Icons.drag_indicator, color: Colors.white38, size: 18),
+                      const SizedBox(width: 8),
+                    ],
                     Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
@@ -326,6 +332,7 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
                           const Text(
                             'AIRSENTINEL AI COPILOT',
                             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13, letterSpacing: 0.8),
+                            overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 2),
                           Row(
@@ -346,24 +353,26 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
                     ),
 
                     // Size controls & Close button
-                    IconButton(
-                      icon: Icon(Icons.crop_3_2, color: _sizeMode == WindowSizeMode.compact ? const Color(0xFF34D399) : Colors.white70, size: 18),
-                      tooltip: 'Compact Window Size',
-                      onPressed: () {
-                        setState(() {
-                          _sizeMode = WindowSizeMode.compact;
-                        });
-                      },
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.open_in_full, color: _sizeMode == WindowSizeMode.expanded ? const Color(0xFF34D399) : Colors.white70, size: 18),
-                      tooltip: 'Expanded Window Size',
-                      onPressed: () {
-                        setState(() {
-                          _sizeMode = WindowSizeMode.expanded;
-                        });
-                      },
-                    ),
+                    if (screenSize.width >= 520) ...[
+                      IconButton(
+                        icon: Icon(Icons.crop_3_2, color: _sizeMode == WindowSizeMode.compact ? const Color(0xFF34D399) : Colors.white70, size: 18),
+                        tooltip: 'Compact Window Size',
+                        onPressed: () {
+                          setState(() {
+                            _sizeMode = WindowSizeMode.compact;
+                          });
+                        },
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.open_in_full, color: _sizeMode == WindowSizeMode.expanded ? const Color(0xFF34D399) : Colors.white70, size: 18),
+                        tooltip: 'Expanded Window Size',
+                        onPressed: () {
+                          setState(() {
+                            _sizeMode = WindowSizeMode.expanded;
+                          });
+                        },
+                      ),
+                    ],
                     IconButton(
                       icon: const Icon(Icons.remove, color: Colors.white70, size: 18),
                       tooltip: 'Minimize Window',
@@ -373,7 +382,6 @@ class _AiAssistantPageState extends ConsumerState<AiAssistantPage> {
                         });
                       },
                     ),
-                    const SizedBox(width: 4),
                     IconButton(
                       icon: Container(
                         padding: const EdgeInsets.all(4),
